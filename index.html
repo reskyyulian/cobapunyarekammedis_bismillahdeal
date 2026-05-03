@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nyoba punya RM siapa tau deal hehe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #3b5bdb;
+            --sidebar-bg: #ffffff;
+            --main-bg: #f3f6fb;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --accent-blue: #2563eb;
+            --report-header-blue: #007bff;
+        }
+
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            font-family: 'Inter', sans-serif; 
+            background: var(--main-bg); 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        .sidebar { 
+            width: 260px; 
+            background: var(--sidebar-bg); 
+            border-right: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column; 
+            flex-shrink: 0; 
+        }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #f3f4f6; }
+        .brand { display: flex; align-items: center; gap: 10px; color: var(--primary-blue); font-weight: 700; font-size: 18px; }
+        .sidebar-menu { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .menu-label { padding: 10px 20px; font-size: 13px; font-weight: 500; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
+        .menu-label:hover { background: #f9fafb; }
+        .menu-group .submenu { display: none; background: #f9fafb; }
+        .menu-group.open .submenu { display: block; }
+        .menu-group.open > .menu-label { background: var(--primary-blue); color: white; border-radius: 0 20px 20px 0; margin-right: 10px; }
+        .submenu-item { padding: 8px 20px 8px 45px; font-size: 12px; color: var(--text-dark); cursor: pointer; }
+        .submenu-item:hover { color: var(--primary-blue); }
+        .submenu-item.active { background: var(--primary-blue); color: white; border-radius: 20px; margin: 2px 10px; font-weight: 600; }
+        .main-content { flex: 1; overflow-y: auto; padding: 25px 35px; }
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        .header-title { font-size: 24px; font-weight: 700; color: #1e3a8a; margin-bottom: 20px; }
+        .card { background: white; border-radius: 8px; border: 1px solid var(--border-color); padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .field { margin-bottom: 18px; position: relative; }
+        .field label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 8px; color: #374151; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; outline: none; }
+        .suggest-box { position: absolute; width: 100%; background: white; border: 1px solid var(--border-color); border-radius: 6px; z-index: 100; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 2px; }
+        .suggest-item { padding: 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid #f9fafb; }
+        .suggest-item:hover { background: #f3f6fb; color: var(--primary-blue); }
+        .btn-save { background: #5c7cfa; color: white; border: none; width: 100%; padding: 15px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; margin-top: 10px; }
+        .btn-action { background: var(--accent-blue); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+        .report-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; border: 1px solid #dee2e6; }
+        .report-table th { background: var(--report-header-blue); color: white; padding: 12px 8px; text-align: center; border: 1px solid #ffffff; font-weight: 600; }
+        .report-table td { padding: 10px; border: 1px solid #dee2e6; text-align: center; }
+        .kop-container { display: flex; align-items: center; justify-content: center; margin-bottom: 20px; border-bottom: 3px solid #000; padding-bottom: 15px; position: relative; }
+        .kop-logo-left, .kop-logo-right { width: 80px; position: absolute; }
+        .kop-logo-left { left: 0; } .kop-logo-right { right: 0; }
+        .kop-text { text-align: center; line-height: 1.4; }
+        .kop-text h3 { margin: 0; font-size: 16px; text-transform: uppercase; }
+        .kop-text h2 { margin: 0; font-size: 19px; text-transform: uppercase; }
+        .kop-text p { margin: 2px 0; font-size: 11px; }
+        .form-controls-sirs { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+        .form-item-sirs { display: flex; flex-direction: column; min-width: 120px; }
+        .form-item-sirs label { font-size: 13px; font-weight: 600; color: #0d6efd; margin-bottom: 4px; }
+        .report-preview-sirs { margin-top: 20px; padding: 16px; border-radius: 8px; border: 1px solid #e9ecef; background-color: #f8f9fa; }
+        .user-profile { padding: 15px; background: var(--primary-blue); color: white; display: flex; align-items: center; gap: 10px; margin-top: auto; }
+        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 8px; }
+
+        @media print {
+            body { background: white; }
+            .sidebar, .btn-action, .field, select, .header-title, .form-controls-sirs, #btn-export-sirs { display: none !important; }
+            .main-content { padding: 0; }
+            .card { border: none; box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">EHR</div>
+            <div style="font-size:10px; color:#10b981; margin-top:5px">● Online <span style="background:#374151; color:white; padding:2px 5px; border-radius:4px; margin-left:5px">{nomor_versi}</span></div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-label">Lapor Om</div>
+            <div class="menu-label">ShareTweets</div>
+            <div class="menu-label">Chat</div>
+            <div class="menu-label">Berita</div>
+            <div class="menu-label">Notifikasi</div>
+            <div class="menu-label">History Log</div>
+            
+            <div class="menu-group open">
+                <div class="menu-label">Transaksi <span class="arrow">▲</span></div>
+                <div class="submenu">
+                    <div class="submenu-item" id="nav-form" onclick="showPage('page-form', this)">Buka Rekam Medis</div>
+                    <div class="submenu-item" id="nav-list" onclick="showPage('page-list', this)">List Buka RM</div>
+                </div>
+            </div>
+            <div class="menu-group open">
+                <div class="menu-label">Laporan <span class="arrow">▲</span></div>
+                <div class="submenu">
+                    <div class="submenu-item" id="nav-report" onclick="showPage('page-report', this)">Laporan Buka RM</div>
+                    <div class="submenu-item" id="nav-sirs" onclick="showPage('page-sirs', this)">Laporan SIRS Online - RL</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="user-profile">
+            <div style="width:35px; height:35px; border-radius:50%; background:#abc4ff;"></div>
+            <div style="font-size:11px"><strong>{Nama_user}</strong><br><small>{grup_user}</small></div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="page-form" class="page-content">
+            <div class="header-title">Buka Rekam Medis</div>
+            <div class="card">
+                <div class="field">
+                    <label>Pilih Metode Pencarian Pasien</label>
+                    <select id="selMetode" onchange="toggleForm(this.value)">
+                        <option value="rm">Berdasarkan No Rekam Medis</option>
+                        <option value="unit">Berdasarkan Unit & Interval Kunjungan</option>
+                    </select>
+                </div>
+                <div id="inputRM">
+                    <div class="field"><label>No Rekam Medis</label><input type="text" id="inRM" placeholder="Contoh: 100001"></div>
+                </div>
+                <div id="inputUnit" style="display:none">
+                    <div class="field"><label>Unit Pelayanan</label>
+                        <select id="inUnitSel" onchange="applyFilter()">
+                            <option value="Ranap">Ranap</option><option value="IGD">IGD</option><option value="Poliklinik">Poliklinik</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:15px">
+                        <div class="field" style="flex:1"><label>Kunjungan Dari</label><input type="date" id="date1" value="2026-04-01" onchange="applyFilter()"></div>
+                        <div class="field" style="flex:1"><label>Kunjungan Sampai</label><input type="date" id="date2" value="2026-05-02" onchange="applyFilter()"></div>
+                    </div>
+                    <div id="previewText" style="font-size:12px; color:var(--text-muted); margin-bottom:10px"></div>
+                </div>
+                <div class="field">
+                    <label>Cari Pegawai</label>
+                    <input type="text" id="inPegawai" placeholder="Ketik resky yuli..." onkeyup="searchPegawai(this.value)">
+                    <div id="suggestBox" class="suggest-box">
+                        <div class="suggest-item" onclick="setPegawai('RESKY YULIAN PRATAMA PUTRA')">RESKY YULIAN PRATAMA PUTRA</div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:15px">
+                    <div class="field" style="flex:1"><label>Akses Mulai</label><input type="date" id="tglBukaDari" value="2026-05-02"></div>
+                    <div class="field" style="flex:1"><label>Akses Sampai</label><input type="date" id="tglBukaSampai" value="2026-05-05"></div>
+                </div>
+                <div class="field"><label>Alasan Pembukaan</label><textarea id="inAlasan" rows="2" placeholder="Masukkan alasan..."></textarea></div>
+                <button class="btn-save" id="btnMain" onclick="saveSingle()">Simpan Data</button>
+                <button class="btn-save" id="btnBulk" onclick="saveBulk()" style="display:none; background:#10b981;">✅ Simpan Akses Masal</button>
+            </div>
+        </div>
+
+        <div id="page-list" class="page-content">
+            <div class="header-title">Riwayat Buka Rekam Medis</div>
+            <div id="list-container"></div>
+        </div>
+
+        <div id="page-report" class="page-content active">
+            <div class="header-title">Laporan Buka Rekam Medis</div>
+            <div class="card">
+                <div style="display:flex; gap:15px; align-items:flex-end; margin-bottom:20px">
+                    <div class="field" style="flex:1; margin-bottom:0"><label>Dari Tanggal Akses</label><input type="date" id="rep1" value="2026-04-01"></div>
+                    <div class="field" style="flex:1; margin-bottom:0"><label>Sampai Tanggal Akses</label><input type="date" id="rep2" value="2026-05-30"></div>
+                    <button class="btn-action" onclick="filterReport()">🔍</button>
+                    <button class="btn-action" style="background:#28a745" onclick="window.print()">🖨️</button>
+                </div>
+
+                <div id="print-area">
+                    <div class="kop-container">
+                        <div class="kop-logo-left"><img src="logo_kiri.png" alt="Logo Sidoarjo" style="width: 70px;"></div>
+                        <div class="kop-text">
+                            <h3>Pemerintah Kabupaten Sidoarjo</h3>
+                            <h2>Rumah Sakit Umum Daerah<br>R.T. Notopuro Sidoarjo</h2>
+                            <p>Jalan Mojopahit No. 667, Sidoarjo, Jawa Timur 61215</p>
+                            <p>Telepon (031) 8961649, Laman rsudrtnotopuro.sidoarjokab.go.id</p>
+                        </div>
+                        <div class="kop-logo-right"><img src="logo_kanan.png" alt="Logo rsudrtnotopuro" style="width: 70px;"></div>
+                    </div>
+                    <div style="font-weight: 700; color: var(--report-header-blue); font-size: 14px; margin-bottom: 5px;">Laporan Pembukaan Rekam Medis Elektronik</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;" id="rep-period">Mei 2026</div>
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px;">No</th><th>Tgl Akses</th><th>No RM</th><th>Nama Pasien</th><th>Unit</th><th>Petugas</th><th>Berlaku S/D</th><th>Alasan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-body"></tbody>
+                    </table>
+                </div>
+                <div id="report-empty" class="empty-state" style="margin-top:15px">Data tidak ditemukan.</div>
+            </div>
+        </div>
+
+        <div id="page-sirs" class="page-content">
+            <div class="header-title">Laporan SIRS Online – RL</div>
+            <div class="card">
+                <div class="form-controls-sirs">
+                    <div class="form-item-sirs">
+                        <label for="jenis_rl">Jenis RL</label>
+                        <select id="jenis_rl">
+                            <option value="">-- Pilih RL --</option>
+                            <optgroup label="RL 3 – Rekapitulasi Kegiatan Pelayanan RS">
+                                <option value="RL3.1">RL 3.1 – Indikator Pelayanan</option>
+                                <option value="RL3.2">RL 3.2 – Kegiatan Pelayanan Rawat Inap</option>
+                            </optgroup>
+                            <optgroup label="RL 4 – Data Kompilasi Penyakit Rawat Inap">
+                                <option value="RL4.1">RL 4.1 – Kompilasi Penyakit/ Morbiditas Pasien Rawat Inap</option>
+                                <option value="RL4.2">RL 4.2 – 10 Besar Morbiditas Rawat Inap</option>
+                                <option value="RL4.3">RL 4.3 – 10 Besar Mortalitas Penyakit Rawat Inap</option>
+                            </optgroup>
+                            <optgroup label="RL 5 – Data Kompilasi Penyakit Rawat Jalan">
+                                <option value="RL5.1">RL 5.1 – Kompilasi Penyakit/ Morbiditas Pasien Rawat Jalan</option>
+                                <option value="RL5.2">RL 5.2 – 10 Besar Kasus Baru Penyakit Rawat Jalan</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-item-sirs">
+                        <label for="tipe_periode">Tipe Periode</label>
+                        <select id="tipe_periode_sirs">
+                            <option value="">-- Tipe --</option>
+                            <option value="tahunan">Tahunan</option>
+                            <option value="bulanan">Bulanan</option>
+                            <option value="rentang_bulan">Rentang Bulan</option>
+                        </select>
+                    </div>
+                    <div class="form-item-sirs">
+                        <label for="tahun_sirs">Tahun</label>
+                        <select id="tahun_sirs"><option value="">-- Tahun --</option></select>
+                    </div>
+                    <div id="item-bulan" class="form-item-sirs" style="display: none;">
+                        <label>Bulan</label>
+                        <select id="bulan_sirs"><option value="">-- Bulan --</option></select>
+                    </div>
+                    <div id="item-bulan-awal" class="form-item-sirs" style="display: none;">
+                        <label>Bulan Awal</label>
+                        <select id="bulan_awal_sirs"><option value="">-- Awal --</option></select>
+                    </div>
+                    <div id="item-bulan-akhir" class="form-item-sirs" style="display: none;">
+                        <label>Bulan Akhir</label>
+                        <select id="bulan_akhir_sirs"><option value="">-- Akhir --</option></select>
+                    </div>
+                    <div class="form-item-sirs" id="layanan_container_sirs">
+                        <label>Layanan</label>
+                        <select id="jenis_layanan_sirs">
+                            <option value="">Semua</option>
+                            <option value="RJ">Rawat Jalan</option>
+                            <option value="RI">Rawat Inap</option>
+                            <option value="IGD">IGD</option>
+                        </select>
+                    </div>
+                    <button class="btn-action" id="btn-preview-sirs">Tampilkan</button>
+                </div>
+
+                <div id="report-preview-sirs" class="report-preview-sirs" style="display: none;">
+                    <div class="kop-container">
+                        <div class="kop-logo-left"><img src="logo_kiri.png" style="width: 70px;"></div>
+                        <div class="kop-text">
+                            <h3>Pemerintah Kabupaten Sidoarjo</h3>
+                            <h2>Rumah Sakit Umum Daerah<br>R.T. Notopuro Sidoarjo</h2>
+                            <p>Jalan Mojopahit No. 667, Sidoarjo, Jawa Timur 61215</p>
+                            <p>Telepon (031) 8961649, Laman rsudrtnotopuro.sidoarjokab.go.id</p>
+                        </div>
+                        <div class="kop-logo-right"><img src="logo_kanan.png" style="width: 70px;"></div>
+                    </div>
+                    <div class="report-title" id="report-title-sirs" style="font-weight: 700; color: #0d6efd;"></div>
+                    <div class="report-period" id="report-period-sirs" style="font-size: 13px; color: #6c757d; margin-bottom: 10px;"></div>
+                    <div style="overflow-x: auto;">
+                        <table id="report-table-sirs" class="report-table">
+                            <thead id="thead-rl-sirs"></thead>
+                            <tbody id="report-body-sirs"></tbody>
+                        </table>
+                    </div>
+                    <button class="btn-action" id="btn-export-sirs" style="margin-top: 15px; background: #28a745;">Download Excel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const dbPasien = [
+            { rm: "100001", nama: "KIKI FAMILIA", unit: "Ranap", tgl: "2026-04-02" },
+            { rm: "100002", nama: "DINIE YULISTYA", unit: "Ranap", tgl: "2026-04-05" },
+            { rm: "100003", nama: "ALIA CHAERUNISA", unit: "IGD", tgl: "2026-04-10" },
+            { rm: "100004", nama: "AMINATUZ ZUHRIYYAH", unit: "Poliklinik", tgl: "2026-04-12" },
+            { rm: "100005", nama: "ANIS SUHAILA", unit: "Poliklinik", tgl: "2026-04-15" },
+            { rm: "100006", nama: "M WAHYU SETIAWAN", unit: "Ranap", tgl: "2026-04-18" },
+            { rm: "100007", nama: "LAZUARDI AL HAKIM", unit: "IGD", tgl: "2026-04-20" },
+            { rm: "100008", nama: "M DAVID RIZAL", unit: "Poliklinik", tgl: "2026-04-22" },
+            { rm: "100009", nama: "SISKA PUSPITASARI", unit: "Ranap", tgl: "2026-04-25" },
+            { rm: "100010", nama: "JOKO WIDODO", unit: "IGD", tgl: "2026-04-28" },
+            { rm: "100011", nama: "FITRI ANA EFENDI", unit: "Poliklinik", tgl: "2026-04-29" },
+            { rm: "100012", nama: "YUNIAWATI", unit: "Ranap", tgl: "2026-04-30" },
+            { rm: "100013", nama: "MIZATURIQQO", unit: "IGD", tgl: "2026-05-01" },
+            { rm: "100014", nama: "BAMBANG AJI", unit: "Poliklinik", tgl: "2026-05-02" },
+            { rm: "100015", nama: "HERU NUR CAHYO", unit: "Ranap", tgl: "2026-05-02" }
+        ];
+
+        window.dataRL41 = [
+            { icd: "A09.9", diag: "Gastroenteritis and colitis of infectious origin", umur: [2,2, 5,5, 10,10, 8,8, 15,15, 20,20, 10,10, 5,5, 5,5, 2,2, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0], matiL: 2, matiP: 1 },
+            { icd: "I10", diag: "Essential (primary) hypertension", umur: [0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 5,5, 10,10, 15,15, 20,20, 30,30, 25,25, 20,20, 15,15, 10,10, 5,5, 2,2, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0], matiL: 5, matiP: 4 }
+        ];
+
+        window.dataRL51 = [
+            { icd: "J06.9", diag: "Infeksi Saluran Pernapasan Akut (ISPA)", umur: [10,12, 15,10, 20,25, 30,30, 40,45, 50,55, 30,30, 20,20, 15,15, 10,10, 5,5, 3,3, 2,2, 1,1, 1,1, 1,1, 1,1, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0], kjL: 450, kjP: 500 },
+            { icd: "A09.9", diag: "Diare & Gastroenteritis", umur: [5,5, 10,10, 15,15, 20,20, 25,25, 20,20, 15,15, 10,10, 5,5, 5,5, 3,3, 2,2, 1,1, 1,1, 1,1, 1,1, 1,1, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0], kjL: 300, kjP: 320 },
+            { icd: "I10", diag: "Hipertensi Esensial", umur: [0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 5,5, 10,10, 15,20, 25,30, 35,40, 45,50, 40,45, 30,35, 25,25, 20,20, 15,15, 10,10, 5,5, 3,3, 2,2, 1,1, 0,0, 0,0, 0,0], kjL: 550, kjP: 600 }
+        ];
+
+        if (typeof dataSirsRawatInap === 'undefined') {
+            window.dataSirsRawatInap = [
+                { no: 1, jenis: "Umum", awal: 10, masuk: 50, pindahan: 5, dipindahkan: 2, hidup: 45, m_lk_lt48: 1, m_lk_ge48: 1, m_pr_lt48: 0, m_pr_ge48: 1, lama: 210, tt: 20, vvip: 10, vip: 20, k1: 50, k2: 40, k3: 80, kf: 10 },
+                { no: 2, jenis: "Penyakit Dalam", awal: 15, masuk: 80, pindahan: 10, dipindahkan: 5, hidup: 70, m_lk_lt48: 2, m_lk_ge48: 3, m_pr_lt48: 1, m_pr_ge48: 2, lama: 350, tt: 30, vvip: 5, vip: 25, k1: 100, k2: 80, k3: 120, kf: 20 },
+                { no: 27, jenis: "ICU", awal: 5, masuk: 20, pindahan: 15, dipindahkan: 10, hidup: 20, m_lk_lt48: 3, m_lk_ge48: 5, m_pr_lt48: 2, m_pr_ge48: 4, lama: 180, tt: 10, vvip: 0, vip: 0, k1: 0, k2: 0, k3: 0, kf: 180 }
+            ];
+        }
+
+        let logHistory = JSON.parse(localStorage.getItem('ehr_final_v1')) || [];
+
+        function showPage(id, el) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.submenu-item').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            if(id === 'page-list') renderList();
+            if(id === 'page-report') filterReport();
+        }
+
+        document.querySelectorAll('.menu-label').forEach(label => {
+            label.addEventListener('click', function() {
+                const group = this.closest('.menu-group');
+                if (!group) return;
+                const isOpen = group.classList.toggle('open');
+                const arrow = this.querySelector('.arrow');
+                if (arrow) arrow.innerText = isOpen ? '▲' : '▼';
+            });
+        });
+
+        function toggleForm(val) {
+            document.getElementById('inputRM').style.display = val === 'rm' ? 'block' : 'none';
+            document.getElementById('inputUnit').style.display = val === 'unit' ? 'block' : 'none';
+            document.getElementById('btnMain').style.display = val === 'rm' ? 'block' : 'none';
+            document.getElementById('btnBulk').style.display = val === 'unit' ? 'block' : 'none';
+            if(val === 'unit') applyFilter();
+        }
+
+        function searchPegawai(val) {
+            const box = document.getElementById('suggestBox');
+            if(val.toLowerCase().includes('resky') || val.toLowerCase().includes('yuli')) { box.style.display = 'block'; } else { box.style.display = 'none'; }
+        }
+
+        function setPegawai(name) {
+            document.getElementById('inPegawai').value = name;
+            document.getElementById('suggestBox').style.display = 'none';
+        }
+
+        function applyFilter() {
+            const unit = document.getElementById('inUnitSel').value;
+            const d1 = document.getElementById('date1').value;
+            const d2 = document.getElementById('date2').value;
+            const filtered = dbPasien.filter(p => p.unit === unit && p.tgl >= d1 && p.tgl <= d2);
+            document.getElementById('previewText').innerHTML = `Ditemukan <b>${filtered.length}</b> kunjungan pasien terfilter otomatis.`;
+        }
+
+        function saveSingle() {
+            const rm = document.getElementById('inRM').value;
+            const p = dbPasien.find(x => x.rm === rm);
+            if(!p) return alert("Nomor RM tidak ditemukan di database demo!");
+            processSave(p);
+        }
+
+        function saveBulk() {
+            const unit = document.getElementById('inUnitSel').value;
+            const d1 = document.getElementById('date1').value;
+            const d2 = document.getElementById('date2').value;
+            const filtered = dbPasien.filter(p => p.unit === unit && p.tgl >= d1 && p.tgl <= d2);
+            if(filtered.length === 0) return alert("Data kunjungan terfilter kosong!");
+            filtered.forEach(p => processSave(p, false));
+            alert("Seluruh akses masal berhasil disimpan.");
+            showPage('page-list', document.getElementById('nav-list'));
+        }
+
+        function processSave(p, redirect = true) {
+            const entry = {
+                ...p,
+                petugas: document.getElementById('inPegawai').value || "Superadmin",
+                alasan: document.getElementById('inAlasan').value || "-",
+                tglSampai: document.getElementById('tglBukaSampai').value,
+                tglAkses: new Date().toISOString().split('T')[0]
+            };
+            logHistory.unshift(entry);
+            localStorage.setItem('ehr_final_v1', JSON.stringify(logHistory));
+            if(redirect) showPage('page-list', document.getElementById('nav-list'));
+        }
+
+        function renderList() {
+            const container = document.getElementById('list-container');
+            const today = new Date().toISOString().split('T')[0];
+            const activeLogs = logHistory.filter(i => i.tglSampai >= today);
+            if (activeLogs.length === 0) {
+                container.innerHTML = `<div class="empty-state">Belum ada rekam medis yang terbuka/aktif.</div>`;
+                return;
+            }
+            container.innerHTML = activeLogs.map(i => `
+                <div class="card" style="padding:0; overflow:hidden">
+                    <div style="background:#f9fafb; padding:12px 20px; border-bottom:1px solid #eee; display:flex; align-items:center; gap:10px">
+                        <div style="background:#dbeafe; color:blue; padding:5px; border-radius:5px">📅</div>
+                        <div style="font-size:12px"><b>Akses: ${i.tglAkses}</b> | Petugas: ${i.petugas}</div>
+                    </div>
+                    <div style="padding:20px; display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; font-size:12px">
+                        <div><label style="color:#999">Unit</label><br><b>${i.unit}</b></div>
+                        <div><label style="color:#999">Nama</label><br><b>${i.nama}</b></div>
+                        <div><label style="color:#999">No RM</label><br><b>${i.rm}</b></div>
+                        <div><label style="color:#999">Kunjungan</label><br><b>${i.tgl}</b></div>
+                    </div>
+                    <div style="padding:10px 20px; background:#f9fafb; border-top:1px solid #eee; display:flex; justify-content:space-between; align-items:center">
+                        <div style="font-size:11px; color:red">Aktif s/d: ${i.tglSampai}</div>
+                        <button class="btn-action" style="padding:5px 15px; font-size:11px">Buka RM</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterReport() {
+            const s = document.getElementById('rep1').value;
+            const e = document.getElementById('rep2').value;
+            const filtered = logHistory.filter(i => i.tglAkses >= s && i.tglAkses <= e);
+            const body = document.getElementById('report-body');
+            const empty = document.getElementById('report-empty');
+            if(filtered.length === 0) {
+                body.innerHTML = ""; empty.style.display = "block";
+            } else {
+                empty.style.display = "none";
+                body.innerHTML = filtered.map((i, idx) => `
+                    <tr>
+                        <td>${idx + 1}</td><td>${i.tglAkses}</td><td>${i.rm}</td><td style="text-align:left">${i.nama}</td>
+                        <td>${i.unit}</td><td>${i.petugas}</td><td>${i.tglSampai}</td><td style="text-align:left">${i.alasan}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        const tahunSelSirs = document.getElementById("tahun_sirs");
+        const bulanSelSirs = document.getElementById("bulan_sirs");
+        const awalSelSirs  = document.getElementById("bulan_awal_sirs");
+        const akhirSelSirs = document.getElementById("bulan_akhir_sirs");
+        const bulanMap = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+        if (tahunSelSirs) {
+            for (let y = 2020; y <= 2026; y++) { tahunSelSirs.add(new Option(y, y)); }
+        }
+
+        if (bulanSelSirs && awalSelSirs && akhirSelSirs) {
+            for (let m = 1; m <= 12; m++) {
+                const opt = new Option(bulanMap[m-1], m);
+                bulanSelSirs.add(opt.cloneNode(true));
+                awalSelSirs.add(opt.cloneNode(true));
+                akhirSelSirs.add(opt.cloneNode(true));
+            }
+        }
+
+        function configRL(rl){
+            return {
+                "RL3.1": {periode:true, layanan:true},  "RL3.2": {periode:true, layanan:false},
+                "RL4.1": {periode:true, layanan:false}, "RL4.2":  {periode:true, layanan:false}, "RL4.3":  {periode:true, layanan:false},
+                "RL5.1": {periode:true, layanan:false}, "RL5.2": {periode:true, layanan:false},
+            }[rl];
+        }
+
+        document.getElementById("jenis_rl").addEventListener("change", function(){
+            const cfg = configRL(this.value);
+            if(!cfg) return;
+            document.getElementById("tipe_periode_sirs").parentElement.style.display = cfg.periode ? "flex" : "none";
+            document.getElementById("tahun_sirs").parentElement.style.display = cfg.periode ? "flex" : "none";
+            document.getElementById("layanan_container_sirs").style.display = cfg.layanan ? "flex" : "none";
+        });
+
+        document.getElementById("tipe_periode_sirs").addEventListener("change", function(){
+            const val = this.value;
+            document.getElementById("item-bulan").style.display = val === "bulanan" ? "flex" : "none";
+            document.getElementById("item-bulan-awal").style.display  = val === "rentang_bulan" ? "flex" : "none";
+            document.getElementById("item-bulan-akhir").style.display = val === "rentang_bulan" ? "flex" : "none";
+        });
+
+        document.getElementById("btn-preview-sirs").addEventListener("click", function() {
+            const rlSel = document.getElementById("jenis_rl");
+            const jenisRL = rlSel.value;
+            const labelRL = rlSel.options[rlSel.selectedIndex].text;
+            
+            const thead = document.getElementById("thead-rl-sirs");
+            const tbody = document.getElementById("report-body-sirs");
+            const titleSirs = document.getElementById("report-title-sirs");
+            const periodSirs = document.getElementById("report-period-sirs");
+            
+            titleSirs.innerHTML = labelRL;
+            const thn = document.getElementById("tahun_sirs").value;
+            const bln = document.getElementById("bulan_sirs").options[document.getElementById("bulan_sirs").selectedIndex]?.text;
+            const tipe = document.getElementById("tipe_periode_sirs").value;
+            
+            if (tipe === "bulanan") { periodSirs.innerHTML = `Periode: ${bln} ${thn}`; } 
+            else if (tipe === "tahunan") { periodSirs.innerHTML = `Periode Tahun: ${thn}`; } 
+            else { periodSirs.innerHTML = `Tahun: ${thn}`; }
+
+            if (jenisRL === "RL4.1") {
+                const labelUmur = ["< 1 jam", "1-23 jam", "1-7 hr", "8-28 hr", "29 hr – <3 bln", "3 - < 6 bln", "6-11 bln", "1-4 th", "5-9 th", "10-14 th", "15-19 th", "20-24 th", "25-29 th", "30-34 th", "35-39 th", "40-44 th", "45-49 th", "50-54 th", "55-59 th", "60-64 th", "65-69 th", "70-74 th", "75-79 th", "80-84 th", ">=85 th"];
+                let r1 = `<tr><th rowspan="3">No</th><th rowspan="3">Kode ICD</th><th rowspan="3">Diagnosis Penyakit</th><th colspan="50">Jumlah Pasien Keluar Hidup dan Mati Menurut Kelompok Umur & Jenis Kelamin</th><th colspan="3" rowspan="2">Jumlah Pasien Keluar (H+M)</th><th colspan="3" rowspan="2">Jumlah Pasien Keluar Mati</th><th rowspan="3" class="no-print">Action</th></tr>`;
+                let r2 = `<tr>`; labelUmur.forEach(lbl => { r2 += `<th colspan="2" style="font-size:9px; min-width:45px;">${lbl}</th>`; }); r2 += `</tr>`;
+                let r3 = `<tr>`; labelUmur.forEach(() => { r3 += `<th style="font-size:9px">L</th><th style="font-size:9px">P</th>`; }); r3 += `<th>L</th><th>P</th><th>Total</th><th>L</th><th>P</th><th>Total</th></tr>`;
+                thead.innerHTML = r1 + r2 + r3;
+
+                window.renderRL41 = function() {
+                    tbody.innerHTML = "";
+                    window.dataRL41.forEach((item, idx) => {
+                        let sL = 0, sP = 0;
+                        item.umur.forEach((v, i) => { if(i % 2 === 0) sL += v; else sP += v; });
+                        let rowHtml = `<tr><td>${idx + 1}</td><td style="font-weight:600">${item.icd}</td><td style="text-align:left; min-width:180px;">${item.diag}</td>`;
+                        item.umur.forEach(v => { rowHtml += `<td style="font-size:10px">${v}</td>`; });
+                        rowHtml += `<td style="background:#f8f9fa">${sL}</td><td style="background:#f8f9fa">${sP}</td><td style="background:#e9ecef"><b>${sL+sP}</b></td><td style="background:#fff1f2">${item.matiL}</td><td style="background:#fff1f2">${item.matiP}</td><td style="background:#fecdd3"><b>${item.matiL+item.matiP}</b></td><td class="no-print"><button onclick="edit41(this, ${idx})" style="background:#ffc107; border:none; padding:4px 8px; border-radius:4px; cursor:pointer">Edit</button></td></tr>`;
+                        tbody.innerHTML += rowHtml;
+                    });
+                    tbody.innerHTML += `<tr class="no-print" style="background:#f0f7ff"><td>+</td><td><input type="text" id="addIcd41" style="width:50px"></td><td><input type="text" id="addDiag41" style="width:140px"></td><td colspan="50" style="text-align:center; color:#666; font-size:11px italic;">Gunakan tombol "Edit" untuk mengisi rincian umur</td><td colspan="3" style="background:#eee"></td><td><input type="number" id="addMatiL41" value="0" style="width:40px"></td><td><input type="number" id="addMatiP41" value="0" style="width:40px"></td><td><button onclick="addRL41()" style="background:#2563eb; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer">Tambah</button></td><td></td></tr>`;
+                };
+                renderRL41();
+            }
+
+            else if (jenisRL === "RL4.2" || jenisRL === "RL4.3") {
+                thead.innerHTML = `<tr><th rowspan="2">No.</th><th rowspan="2">Kelompok ICD-10</th><th rowspan="2">Kelompok Diagnosis Penyakit</th><th colspan="3">Jumlah Pasien Keluar (H+M)</th><th colspan="3">Jumlah Pasien Keluar Mati</th></tr><tr><th>L</th><th>P</th><th>Total</th><th>L</th><th>P</th><th>Total</th></tr>`;
+                let reportData = window.dataRL41.map(item => {
+                    let sL = 0, sP = 0; item.umur.forEach((v, i) => { if(i % 2 === 0) sL += v; else sP += v; });
+                    return { ...item, tot: sL+sP, sL: sL, sP: sP, totMati: item.matiL + item.matiP };
+                });
+                if(jenisRL === "RL4.2") reportData.sort((a, b) => b.tot - a.tot);
+                else reportData.sort((a, b) => b.totMati - a.totMati);
+                const top10 = reportData.slice(0, 10);
+                tbody.innerHTML = top10.map((item, idx) => `<tr><td>${idx + 1}</td><td>${item.icd}</td><td style="text-align:left">${item.diag}</td><td>${item.sL}</td><td>${item.sP}</td><td style="background:#eee"><b>${item.tot}</b></td><td>${item.matiL}</td><td>${item.matiP}</td><td style="background:#f8d7da"><b>${item.totMati}</b></td></tr>`).join('');
+                for (let i = top10.length; i < 10; i++) { tbody.innerHTML += `<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td style="background:#eee"></td><td></td><td></td><td style="background:#f8d7da"></td></tr>`; }
+            }
+
+            else if (jenisRL === "RL5.1") {
+                const labelUmur = ["< 1 jam", "1-23 jam", "1-7 hr", "8-28 hr", "29 hr – <3 bln", "3 - < 6 bln", "6-11 bln", "1-4 th", "5-9 th", "10-14 th", "15-19 th", "20-24 th", "25-29 th", "30-34 th", "35-39 th", "40-44 th", "45-49 th", "50-54 th", "55-59 th", "60-64 th", "65-69 th", "70-74 th", "75-79 th", "80-84 th", "≥85 th"];
+                let r1 = `<tr><th rowspan="3">No</th><th rowspan="3">Kode ICD</th><th rowspan="3">Diagnosis Penyakit</th><th colspan="50">Jumlah Kasus Baru Menurut Kelompok Umur & Jenis Kelamin</th><th colspan="3" rowspan="2">Jumlah Kasus Baru Menurut Jenis Kelamin</th><th colspan="3" rowspan="2">Jumlah Kunjungan</th><th rowspan="3" class="no-print">Action</th></tr>`;
+                let r2 = `<tr>`; labelUmur.forEach(lbl => { r2 += `<th colspan="2" style="font-size:9px; min-width:45px;">${lbl}</th>`; }); r2 += `</tr>`;
+                let r3 = `<tr>`; labelUmur.forEach(() => { r3 += `<th style="font-size:9px">L</th><th style="font-size:9px">P</th>`; }); r3 += `<th>L</th><th>P</th><th>Total</th><th>L</th><th>P</th><th>Total</th></tr>`;
+                thead.innerHTML = r1 + r2 + r3;
+
+                window.renderRL51 = function() {
+                    tbody.innerHTML = "";
+                    window.dataRL51.forEach((item, idx) => {
+                        let sL = 0, sP = 0; item.umur.forEach((val, i) => { if(i % 2 === 0) sL += val; else sP += val; });
+                        tbody.innerHTML += `<tr><td>${idx + 1}</td><td style="font-weight:600">${item.icd}</td><td style="text-align:left; min-width:180px;">${item.diag}</td>${item.umur.map(v => `<td style="font-size:10px">${v}</td>`).join('')}<td style="background:#f8f9fa"><b>${sL}</b></td><td style="background:#f8f9fa"><b>${sP}</b></td><td style="background:#e9ecef"><b>${sL+sP}</b></td><td>${item.kjL}</td><td>${item.kjP}</td><td style="background:#e9ecef"><b>${item.kjL + item.kjP}</b></td><td class="no-print"><button onclick="edit51(this, ${idx})" style="background:#ffc107; border:none; padding:4px 8px; border-radius:4px; cursor:pointer">Edit</button></td></tr>`;
+                    });
+                    tbody.innerHTML += `<tr class="no-print" style="background:#f0f7ff"><td>+</td><td><input type="text" id="inIcd" style="width:50px"></td><td><input type="text" id="inDiag" style="width:140px"></td><td colspan="50" style="text-align:center; color:#666; font-size:11px italic;">Gunakan tombol "Edit" untuk mengisi rincian umur</td><td colspan="3"></td><td><input type="number" id="inKjL" value="0" style="width:40px"></td><td><input type="number" id="inKjP" value="0" style="width:40px"></td><td><button onclick="add51()" style="background:#2563eb; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer">Tambah</button></td></tr>`;
+                };
+                renderRL51();
+            }
+
+            else if (jenisRL === "RL5.2") {
+                thead.innerHTML = `<tr><th rowspan="2">No.</th><th rowspan="2">Kelompok ICD-10</th><th rowspan="2">Kelompok Diagnosis Penyakit</th><th colspan="3">Kasus Baru Menurut Jenis Kelamin</th><th colspan="3">Jumlah Kunjungan</th></tr><tr><th>L</th><th>P</th><th>Total</th><th>L</th><th>P</th><th>Total</th></tr>`;
+                const top10 = window.dataRL51.map(item => {
+                    let sL = 0, sP = 0; item.umur.forEach((val, i) => { if(i % 2 === 0) sL += val; else sP += val; });
+                    return { icd: item.icd, diag: item.diag, kasL: sL, kasP: sP, kasTot: sL + sP, kjL: item.kjL, kjP: item.kjP, kjTot: item.kjL + item.kjP };
+                }).sort((a, b) => b.kasTot - a.kasTot).slice(0, 10);
+                tbody.innerHTML = top10.map((item, idx) => `<tr><td>${idx + 1}</td><td>${item.icd}</td><td style="text-align:left">${item.diag}</td><td>${item.kasL}</td><td>${item.kasP}</td><td style="background:#eee"><b>${item.kasTot}</b></td><td>${item.kjL}</td><td>${item.kjP}</td><td style="background:#eee"><b>${item.kjTot}</b></td></tr>`).join('');
+                for (let i = top10.length; i < 10; i++) { tbody.innerHTML += `<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td style="background:#eee"></td><td></td><td></td><td style="background:#eee"></td></tr>`; }
+            }
+
+            else if (jenisRL === "RL3.1") {
+                thead.innerHTML = `<tr><th>No</th><th>Jenis Pelayanan</th><th>BOR (%)</th><th>ALOS (Hari)</th><th>BTO (Kali)</th><th>TOI (Hari)</th><th>NDR (‰)</th><th>GDR (‰)</th></tr>`;
+                const periodeHari = 30; let sum = { bor:0, alos:0, bto:0, toi:0, ndr:0, gdr:0 };
+                tbody.innerHTML = window.dataSirsRawatInap.map((s, i) => {
+                    const mati = s.m_lk_lt48 + s.m_lk_ge48 + s.m_pr_lt48 + s.m_pr_ge48;
+                    const keluar = (s.hidup + mati) || 1;
+                    const hp = s.vvip + s.vip + s.k1 + s.k2 + s.k3 + s.kf;
+                    const b = (hp / (s.tt * periodeHari)) * 100; const a = s.lama / keluar; const bt = keluar / s.tt; const t = ((s.tt * periodeHari) - hp) / keluar;
+                    const n = ((s.m_lk_ge48 + s.m_pr_ge48) / keluar) * 1000; const g = (mati / keluar) * 1000;
+                    sum.bor+=b; sum.alos+=a; sum.bto+=bt; sum.toi+=t; sum.ndr+=n; sum.gdr+=g;
+                    return `<tr><td>${i+1}</td><td style="text-align:left">${s.jenis}</td><td>${b.toFixed(1)}%</td><td>${a.toFixed(1)}</td><td>${bt.toFixed(1)}</td><td>${t.toFixed(1)}</td><td>${n.toFixed(1)}</td><td>${g.toFixed(1)}</td></tr>`;
+                }).join('');
+                const n = window.dataSirsRawatInap.length || 1;
+                tbody.innerHTML += `<tr style="background:#eee; font-weight:bold"><td></td><td>Rata-rata</td><td>${(sum.bor/n).toFixed(1)}%</td><td>${(sum.alos/n).toFixed(1)}</td><td>${(sum.bto/n).toFixed(1)}</td><td>${(sum.toi/n).toFixed(1)}</td><td>${(sum.ndr/n).toFixed(1)}</td><td>${(sum.gdr/n).toFixed(1)}</td></tr>`;
+            }
+
+            else if (jenisRL === "RL3.2") {
+                thead.innerHTML = `<tr><th rowspan="2">No</th><th rowspan="2">Jenis Pelayanan</th><th rowspan="2">Awal</th><th rowspan="2">Masuk</th><th rowspan="2">Pindahan</th><th rowspan="2">Dipindahkan</th><th rowspan="2">Hidup</th><th colspan="2">Mati LK</th><th colspan="2">Mati PR</th><th rowspan="2">Lama Dirawat</th><th rowspan="2">Akhir</th><th rowspan="2">HP</th><th colspan="6">Rincian HP Per Kelas</th><th rowspan="2">TT</th><th rowspan="2" class="no-print">Action</th></tr><tr><th><48</th><th>>48</th><th><48</th><th>>48</th><th>VVIP</th><th>VIP</th><th>I</th><th>II</th><th>III</th><th>Khusus</th></tr>`;
+                window.renderRL32 = function() {
+                    tbody.innerHTML = ""; let tot = { awal:0, msk:0, pdh:0, dpd:0, hdp:0, m1:0, m2:0, m3:0, m4:0, lm:0, v:0, vi:0, k1:0, k2:0, k3:0, kf:0, tt:0 };
+                    window.dataSirsRawatInap.forEach((item, index) => {
+                        const mati = item.m_lk_lt48 + item.m_lk_ge48 + item.m_pr_lt48 + item.m_pr_ge48;
+                        const akhir = (item.awal + item.masuk + item.pindahan) - (item.dipindahkan + item.hidup + mati);
+                        const hp = item.vvip + item.vip + item.k1 + item.k2 + item.k3 + item.kf;
+                        tot.awal+=item.awal; tot.msk+=item.masuk; tot.pdh+=item.pindahan; tot.dpd+=item.dipindahkan; tot.hdp+=item.hidup; tot.m1+=item.m_lk_lt48; tot.m2+=item.m_lk_ge48; tot.m3+=item.m_pr_lt48; tot.m4+=item.m_pr_ge48; tot.lm+=item.lama; tot.v+=item.vvip; tot.vi+=item.vip; tot.k1+=item.k1; tot.k2+=item.k2; tot.k3+=item.k3; tot.kf+=item.kf; tot.tt+=item.tt;
+                        tbody.innerHTML += `<tr><td>${index+1}</td><td style="text-align:left">${item.jenis}</td><td><span class="v32">${item.awal}</span></td><td><span class="v32">${item.masuk}</span></td><td><span class="v32">${item.pindahan}</span></td><td><span class="v32">${item.dipindahkan}</span></td><td><span class="v32">${item.hidup}</span></td><td><span class="v32">${item.m_lk_lt48}</span></td><td><span class="v32">${item.m_lk_ge48}</span></td><td><span class="v32">${item.m_pr_lt48}</span></td><td><span class="v32">${item.m_pr_ge48}</span></td><td><span class="v32">${item.lama}</span></td><td style="background:#f8f9fa">${akhir}</td><td style="background:#f8f9fa">${hp}</td><td><span class="v32">${item.vvip}</span></td><td><span class="v32">${item.vip}</span></td><td><span class="v32">${item.k1}</span></td><td><span class="v32">${item.k2}</span></td><td><span class="v32">${item.k3}</span></td><td><span class="v32">${item.kf}</span></td><td><span class="v32">${item.tt}</span></td><td class="no-print" style="display:flex; gap:4px;"><button onclick="edit32(this, ${index})" style="background:#ffc107; border:none; padding:4px 8px; border-radius:4px; cursor:pointer">Edit</button></td></tr>`;
+                    });
+                    tbody.innerHTML += `<tr style="background:#ddd; font-weight:bold"><td></td><td>TOTAL</td><td>${tot.awal}</td><td>${tot.msk}</td><td>${tot.pdh}</td><td>${tot.dpd}</td><td>${tot.hdp}</td><td>${tot.m1}</td><td>${tot.m2}</td><td>${tot.m3}</td><td>${tot.m4}</td><td>${tot.lm}</td><td>${(tot.awal+tot.msk+tot.pdh)-(tot.dpd+tot.hdp+tot.m1+tot.m2+tot.m3+tot.m4)}</td><td>${tot.v+tot.vi+tot.k1+tot.k2+tot.k3+tot.kf}</td><td>${tot.v}</td><td>${tot.vi}</td><td>${tot.k1}</td><td>${tot.k2}</td><td>${tot.k3}</td><td>${tot.kf}</td><td>${tot.tt}</td><td class="no-print"></td></tr>`;
+                    tbody.innerHTML += `<tr class="no-print" style="background:#f0f7ff"><td>+</td><td><input type="text" id="addJ32" style="width:110px"></td><td><input type="number" id="addA" value="0" style="width:55px"></td><td><input type="number" id="addM" value="0" style="width:55px"></td><td><input type="number" id="addP" value="0" style="width:55px"></td><td><input type="number" id="addD" value="0" style="width:55px"></td><td><input type="number" id="addH" value="0" style="width:55px"></td><td><input type="number" id="addM1" value="0" style="width:50px"></td><td><input type="number" id="addM2" value="0" style="width:50px"></td><td><input type="number" id="addM3" value="0" style="width:50px"></td><td><input type="number" id="addM4" value="0" style="width:50px"></td><td><input type="number" id="addL" value="0" style="width:55px"></td><td colspan="2" style="background:#eee">Auto</td><td><input type="number" id="addV" value="0" style="width:50px"></td><td><input type="number" id="addVi" value="0" style="width:50px"></td><td><input type="number" id="addK1" value="0" style="width:50px"></td><td><input type="number" id="addK2" value="0" style="width:50px"></td><td><input type="number" id="addK3" value="0" style="width:50px"></td><td><input type="number" id="addKf" value="0" style="width:50px"></td><td><input type="number" id="addTt" value="0" style="width:55px"></td><td><button onclick="addNew32()" style="background:#2563eb; color:white; border:none; padding:8px; border-radius:4px; cursor:pointer">Tambah</button></td></tr>`;
+                }
+                window.renderRL32();
+            } 
+            document.getElementById("report-preview-sirs").style.display = "block";
+        });
+
+        window.addNew32 = function() {
+            const j = document.getElementById("addJ32").value;
+            if(!j) return alert("Isi Jenis Pelayanan!");
+            window.dataSirsRawatInap.push({ jenis: j, awal: parseInt(document.getElementById("addA").value)||0, masuk: parseInt(document.getElementById("addM").value)||0, pindahan: parseInt(document.getElementById("addP").value)||0, dipindahkan: parseInt(document.getElementById("addD").value)||0, hidup: parseInt(document.getElementById("addH").value)||0, m_lk_lt48: parseInt(document.getElementById("addM1").value)||0, m_lk_ge48: parseInt(document.getElementById("addM2").value)||0, m_pr_lt48: parseInt(document.getElementById("addM3").value)||0, m_pr_ge48: parseInt(document.getElementById("addM4").value)||0, lama: parseInt(document.getElementById("addL").value)||0, vvip: parseInt(document.getElementById("addV").value)||0, vip: parseInt(document.getElementById("addVi").value)||0, k1: parseInt(document.getElementById("addK1").value)||0, k2: parseInt(document.getElementById("addK2").value)||0, k3: parseInt(document.getElementById("addK3").value)||0, kf: parseInt(document.getElementById("addKf").value)||0, tt: parseInt(document.getElementById("addTt").value)||0 });
+            if(window.renderRL32) window.renderRL32();
+        };
+
+        window.edit32 = function(btn, idx) {
+            const row = btn.parentElement.parentElement;
+            const spans = row.querySelectorAll('.v32');
+            if(btn.innerText === "Edit") {
+                spans.forEach(s => s.innerHTML = `<input type="number" value="${s.innerText}" style="width:55px; padding:4px">`);
+                btn.innerText = "Simpan"; btn.style.background = "#28a745"; btn.style.color = "white";
+            } else {
+                const ins = row.querySelectorAll('input');
+                const d = window.dataSirsRawatInap[idx];
+                d.awal=parseInt(ins[0].value)||0; d.masuk=parseInt(ins[1].value)||0; d.pindahan=parseInt(ins[2].value)||0; d.dipindahkan=parseInt(ins[3].value)||0; d.hidup=parseInt(ins[4].value)||0; d.m_lk_lt48=parseInt(ins[5].value)||0; d.m_lk_ge48=parseInt(ins[6].value)||0; d.m_pr_lt48=parseInt(ins[7].value)||0; d.m_pr_ge48=parseInt(ins[8].value)||0; d.lama=parseInt(ins[9].value)||0; d.vvip=parseInt(ins[10].value)||0; d.vip=parseInt(ins[11].value)||0; d.k1=parseInt(ins[12].value)||0; d.k2=parseInt(ins[13].value)||0; d.k3=parseInt(ins[14].value)||0; d.kf=parseInt(ins[15].value)||0; d.tt=parseInt(ins[16].value)||0;
+                if(window.renderRL32) window.renderRL32();
+            }
+        };
+
+
+        window.addRL41 = function() {
+            const icd = document.getElementById("addIcd41").value;
+            const diag = document.getElementById("addDiag41").value;
+            if(!icd || !diag) return alert("ICD dan Diagnosis wajib diisi!");
+            window.dataRL41.push({ icd: icd, diag: diag, umur: Array(50).fill(0), matiL: parseInt(document.getElementById("addMatiL41").value)||0, matiP: parseInt(document.getElementById("addMatiP41").value)||0 });
+            window.renderRL41();
+        };
+
+        window.add51 = function() {
+            const icdVal = document.getElementById("inIcd").value;
+            const diagVal = document.getElementById("inDiag").value;
+            if (!icdVal || !diagVal) return alert("Kode ICD dan Diagnosis harus diisi!");
+            window.dataRL51.push({ icd: icdVal, diag: diagVal, umur: Array(50).fill(0), kjL: parseInt(document.getElementById("inKjL").value)||0, kjP: parseInt(document.getElementById("inKjP").value)||0 });
+            if (typeof window.renderRL51 === "function") { window.renderRL51(); }
+        };
+
+        window.edit41 = function(btn, idx) {
+            const row = btn.parentElement.parentElement;
+            const cells = row.querySelectorAll('td');
+            if (btn.innerText === "Edit") {
+                for (let i = 3; i <= 52; i++) { cells[i].innerHTML = `<input type="number" value="${cells[i].innerText}" style="width:40px; font-size:10px">`; }
+                btn.innerText = "Simpan"; btn.style.background = "#28a745"; btn.style.color = "white";
+            } else {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach((input, i) => { window.dataRL41[idx].umur[i] = parseInt(input.value) || 0; });
+                alert("Data RL 4.1 berhasil diupdate!"); window.renderRL41();
+            }
+        };
+
+        window.edit51 = function(btn, idx) {
+            const row = btn.parentElement.parentElement;
+            const cells = row.querySelectorAll('td');
+            if (btn.innerText === "Edit") {
+                for (let i = 3; i <= 52; i++) { cells[i].innerHTML = `<input type="number" value="${cells[i].innerText}" style="width:40px; font-size:10px">`; }
+                btn.innerText = "Simpan"; btn.style.background = "#28a745"; btn.style.color = "white";
+            } else {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach((input, i) => { window.dataRL51[idx].umur[i] = parseInt(input.value) || 0; });
+                alert("Data RL 5.1 berhasil diupdate!"); window.renderRL51();
+            }
+        };
+
+        document.getElementById("btn-export-sirs").addEventListener("click", function () {
+            const table = document.getElementById("report-table-sirs");
+            const title = document.getElementById("report-title-sirs").textContent;
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.table_to_sheet(table);
+            XLSX.utils.book_append_sheet(wb, ws, "SIRS");
+            XLSX.writeFile(wb, title.replace(/[/\\?%*:|"<>]/g, '-') + ".xlsx");
+        });
+
+        if(typeof renderList === 'function') renderList();
+        if(typeof filterReport === 'function') filterReport();
+    </script>
+</body>
+</html>
